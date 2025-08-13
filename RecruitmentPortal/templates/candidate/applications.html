@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}My Applications - Recruitment System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i data-feather="file-text" class="me-2"></i>My Job Applications</h2>
+    <a href="{{ url_for('candidate_jobs') }}" class="btn btn-primary">
+        <i data-feather="plus" class="me-2"></i>Apply to More Jobs
+    </a>
+</div>
+
+{% if applications %}
+<div class="row">
+    {% for app in applications %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">{{ get_job_title(app.job_id) }}</h6>
+                <span class="badge bg-{{ 'warning' if app.status == 'pending' else 'info' if app.status == 'reviewed' else 'primary' if app.status == 'shortlisted' else 'success' if app.status == 'interviewed' or app.status == 'selected' else 'danger' if app.status == 'rejected' else 'secondary' }}">
+                    {{ app.status.title() }}
+                </span>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-2">
+                    <i data-feather="calendar" class="me-1" style="width: 16px; height: 16px;"></i>
+                    Applied: {{ app.applied_at.strftime('%Y-%m-%d') }}
+                </p>
+                
+                {% if app.status_updated_at %}
+                <p class="text-muted mb-2">
+                    <i data-feather="clock" class="me-1" style="width: 16px; height: 16px;"></i>
+                    Last Updated: {{ app.status_updated_at.strftime('%Y-%m-%d') }}
+                </p>
+                {% endif %}
+                
+                {% if app.cover_letter %}
+                <div class="mb-3">
+                    <h6 class="text-muted">Your Cover Letter:</h6>
+                    <p class="small">{{ app.cover_letter[:100] }}{% if app.cover_letter|length > 100 %}...{% endif %}</p>
+                </div>
+                {% endif %}
+                
+                <!-- Status-specific messages -->
+                {% if app.status == 'pending' %}
+                <div class="alert alert-warning py-2">
+                    <small><i data-feather="clock" class="me-1" style="width: 16px; height: 16px;"></i>Your application is being reviewed by HR.</small>
+                </div>
+                {% elif app.status == 'reviewed' %}
+                <div class="alert alert-info py-2">
+                    <small><i data-feather="eye" class="me-1" style="width: 16px; height: 16px;"></i>Your application has been reviewed.</small>
+                </div>
+                {% elif app.status == 'shortlisted' %}
+                <div class="alert alert-primary py-2">
+                    <small><i data-feather="star" class="me-1" style="width: 16px; height: 16px;"></i>Congratulations! You've been shortlisted.</small>
+                </div>
+                {% elif app.status == 'interviewed' %}
+                <div class="alert alert-primary py-2">
+                    <small><i data-feather="message-circle" class="me-1" style="width: 16px; height: 16px;"></i>Interview completed. Awaiting results.</small>
+                </div>
+                {% elif app.status == 'selected' %}
+                <div class="alert alert-success py-2">
+                    <small><i data-feather="check-circle" class="me-1" style="width: 16px; height: 16px;"></i>Congratulations! You've been selected!</small>
+                </div>
+                {% elif app.status == 'rejected' %}
+                <div class="alert alert-danger py-2">
+                    <small><i data-feather="x-circle" class="me-1" style="width: 16px; height: 16px;"></i>Thank you for your interest. We'll keep your profile for future opportunities.</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Application Status Legend -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h6 class="mb-0"><i data-feather="help-circle" class="me-2"></i>Application Status Guide</h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p class="mb-1"><span class="badge bg-warning me-2">Pending</span> Application submitted and under initial review</p>
+                <p class="mb-1"><span class="badge bg-info me-2">Reviewed</span> HR has reviewed your application</p>
+                <p class="mb-1"><span class="badge bg-primary me-2">Shortlisted</span> You've been selected for the next round</p>
+            </div>
+            <div class="col-md-6">
+                <p class="mb-1"><span class="badge bg-primary me-2">Interviewed</span> Interview completed, awaiting decision</p>
+                <p class="mb-1"><span class="badge bg-success me-2">Selected</span> Congratulations! You got the job</p>
+                <p class="mb-1"><span class="badge bg-danger me-2">Rejected</span> Not selected for this position</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i data-feather="file-text" style="width: 64px; height: 64px;" class="text-muted mb-3"></i>
+    <h4 class="text-muted">No Applications Yet</h4>
+    <p class="text-muted mb-4">You haven't applied to any jobs yet. Start exploring available opportunities!</p>
+    <a href="{{ url_for('candidate_jobs') }}" class="btn btn-primary">
+        <i data-feather="search" class="me-2"></i>Browse Available Jobs
+    </a>
+</div>
+{% endif %}
+{% endblock %}

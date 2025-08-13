@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate Dashboard - Recruitment System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2><i data-feather="home" class="me-2"></i>Welcome, {{ user.name }}!</h2>
+        <p class="text-muted mb-0">Find your dream job and track your applications</p>
+    </div>
+    <span class="badge bg-success">Candidate</span>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i data-feather="file-text" style="width: 32px; height: 32px;" class="text-primary mb-2"></i>
+                <h4 class="mb-1">{{ stats.total_applications }}</h4>
+                <p class="text-muted mb-0">My Applications</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i data-feather="clock" style="width: 32px; height: 32px;" class="text-warning mb-2"></i>
+                <h4 class="mb-1">{{ stats.pending_applications }}</h4>
+                <p class="text-muted mb-0">Under Review</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i data-feather="briefcase" style="width: 32px; height: 32px;" class="text-success mb-2"></i>
+                <h4 class="mb-1">{{ stats.active_jobs }}</h4>
+                <p class="text-muted mb-0">Active Jobs</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i data-feather="zap" class="me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('candidate_jobs') }}" class="btn btn-primary w-100">
+                            <i data-feather="search" class="me-2"></i>Browse Jobs
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('candidate_applications') }}" class="btn btn-outline-primary w-100">
+                            <i data-feather="file-text" class="me-2"></i>My Applications
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('candidate_profile') }}" class="btn btn-outline-info w-100">
+                            <i data-feather="user" class="me-2"></i>Update Profile
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('logout') }}" class="btn btn-outline-secondary w-100">
+                            <i data-feather="log-out" class="me-2"></i>Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Job Openings -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i data-feather="briefcase" class="me-2"></i>Latest Job Opportunities</h5>
+                <a href="{{ url_for('candidate_jobs') }}" class="btn btn-sm btn-outline-primary">View All Jobs</a>
+            </div>
+            <div class="card-body">
+                {% if recent_jobs %}
+                <div class="row">
+                    {% for job in recent_jobs %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h6 class="card-title">{{ job.title }}</h6>
+                                <p class="text-muted mb-2">
+                                    <i data-feather="building" class="me-1" style="width: 16px; height: 16px;"></i>
+                                    {{ job.department }}
+                                </p>
+                                <p class="card-text">{{ job.description[:80] }}{% if job.description|length > 80 %}...{% endif %}</p>
+                                {% if job.salary_range %}
+                                <p class="text-success mb-2">
+                                    <i data-feather="dollar-sign" class="me-1" style="width: 16px; height: 16px;"></i>
+                                    {{ job.salary_range }}
+                                </p>
+                                {% endif %}
+                                <div class="d-flex justify-content-between align-items-center">
+                                    {% if job.id in applied_jobs %}
+                                    <span class="badge bg-success">Already Applied</span>
+                                    {% else %}
+                                    <a href="{{ url_for('candidate_apply', job_id=job.id) }}" class="btn btn-sm btn-primary">
+                                        <i data-feather="send" class="me-1" style="width: 16px; height: 16px;"></i>Apply
+                                    </a>
+                                    {% endif %}
+                                    {% if job.deadline %}
+                                    <small class="text-muted">Due: {{ job.deadline }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i data-feather="briefcase" style="width: 48px; height: 48px;" class="text-muted mb-3"></i>
+                    <p class="text-muted">No job openings available at the moment.</p>
+                    <p class="text-muted">Check back later for new opportunities!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

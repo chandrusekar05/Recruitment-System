@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Jobs - Recruitment System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i data-feather="briefcase" class="me-2"></i>Job Postings</h2>
+    <a href="{{ url_for('admin_job_new') }}" class="btn btn-primary">
+        <i data-feather="plus" class="me-2"></i>New Job Posting
+    </a>
+</div>
+
+{% if jobs %}
+<div class="row">
+    {% for job in jobs %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">{{ job.title }}</h6>
+                <span class="badge bg-{{ 'success' if job.status == 'active' else 'secondary' }}">
+                    {{ job.status.title() }}
+                </span>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-2">
+                    <i data-feather="building" class="me-1" style="width: 16px; height: 16px;"></i>
+                    {{ job.department }}
+                </p>
+                
+                <p class="card-text">{{ job.description[:100] }}{% if job.description|length > 100 %}...{% endif %}</p>
+                
+                {% if job.salary_range %}
+                <p class="text-success mb-2">
+                    <i data-feather="dollar-sign" class="me-1" style="width: 16px; height: 16px;"></i>
+                    {{ job.salary_range }}
+                </p>
+                {% endif %}
+                
+                {% if job.deadline %}
+                <p class="text-warning mb-3">
+                    <i data-feather="calendar" class="me-1" style="width: 16px; height: 16px;"></i>
+                    Deadline: {{ job.deadline }}
+                </p>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <div class="btn-group w-100" role="group">
+                    <a href="{{ url_for('admin_job_edit', job_id=job.id) }}" class="btn btn-outline-primary">
+                        <i data-feather="edit" class="me-1" style="width: 16px; height: 16px;"></i>Edit
+                    </a>
+                    <form method="POST" action="{{ url_for('admin_job_delete', job_id=job.id) }}" 
+                          class="d-inline" onsubmit="return confirm('Are you sure you want to delete this job posting?')">
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i data-feather="trash-2" class="me-1" style="width: 16px; height: 16px;"></i>Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i data-feather="briefcase" style="width: 64px; height: 64px;" class="text-muted mb-3"></i>
+    <h4 class="text-muted">No Job Postings Yet</h4>
+    <p class="text-muted mb-4">Create your first job posting to start attracting candidates.</p>
+    <a href="{{ url_for('admin_job_new') }}" class="btn btn-primary">
+        <i data-feather="plus" class="me-2"></i>Create Job Posting
+    </a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Applications - Recruitment System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i data-feather="file-text" class="me-2"></i>Job Applications</h2>
+    <span class="badge bg-info">{{ applications|length }} Total Applications</span>
+</div>
+
+{% if applications %}
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Candidate</th>
+                    <th>Job Position</th>
+                    <th>Applied Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td>
+                        <div>
+                            <strong>{{ get_candidate_name(app.candidate_id) }}</strong>
+                        </div>
+                    </td>
+                    <td>{{ get_job_title(app.job_id) }}</td>
+                    <td>{{ app.applied_at.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        <span class="badge bg-{{ 'warning' if app.status == 'pending' else 'info' if app.status == 'reviewed' else 'primary' if app.status == 'interviewed' else 'success' if app.status == 'selected' else 'danger' if app.status == 'rejected' else 'secondary' }}">
+                            {{ app.status.title() }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" 
+                                    data-bs-toggle="dropdown">
+                                Update Status
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <form method="POST" action="{{ url_for('admin_update_application_status', app_id=app.id) }}" class="d-inline">
+                                        <input type="hidden" name="status" value="pending">
+                                        <button type="submit" class="dropdown-item">
+                                            <i data-feather="clock" class="me-2" style="width: 16px; height: 16px;"></i>Pending
+                                        </button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form method="POST" action="{{ url_for('admin_update_application_status', app_id=app.id) }}" class="d-inline">
+                                        <input type="hidden" name="status" value="reviewed">
+                                        <button type="submit" class="dropdown-item">
+                                            <i data-feather="eye" class="me-2" style="width: 16px; height: 16px;"></i>Reviewed
+                                        </button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form method="POST" action="{{ url_for('admin_update_application_status', app_id=app.id) }}" class="d-inline">
+                                        <input type="hidden" name="status" value="shortlisted">
+                                        <button type="submit" class="dropdown-item">
+                                            <i data-feather="star" class="me-2" style="width: 16px; height: 16px;"></i>Shortlisted
+                                        </button>
+                                    </form>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="POST" action="{{ url_for('admin_update_application_status', app_id=app.id) }}" class="d-inline">
+                                        <input type="hidden" name="status" value="selected">
+                                        <button type="submit" class="dropdown-item text-success">
+                                            <i data-feather="check-circle" class="me-2" style="width: 16px; height: 16px;"></i>Selected
+                                        </button>
+                                    </form>
+                                </li>
+                                <li>
+                                    <form method="POST" action="{{ url_for('admin_update_application_status', app_id=app.id) }}" class="d-inline">
+                                        <input type="hidden" name="status" value="rejected">
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i data-feather="x-circle" class="me-2" style="width: 16px; height: 16px;"></i>Rejected
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+                {% if app.cover_letter %}
+                <tr class="table-light">
+                    <td colspan="5">
+                        <small class="text-muted">
+                            <strong>Cover Letter:</strong> {{ app.cover_letter }}
+                        </small>
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+    <i data-feather="file-text" style="width: 64px; height: 64px;" class="text-muted mb-3"></i>
+    <h4 class="text-muted">No Applications Yet</h4>
+    <p class="text-muted">Applications will appear here once candidates start applying to your job postings.</p>
+</div>
+{% endif %}
+{% endblock %}

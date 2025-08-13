@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Recruitment System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i data-feather="user" class="me-2"></i>My Profile
+                </h4>
+                <p class="text-muted mb-0">Keep your profile updated to increase your chances of getting hired</p>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <!-- Basic Information -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" 
+                                   value="{{ user.name }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone Number *</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" 
+                                   value="{{ user.phone }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" value="{{ user.email }}" disabled>
+                        <div class="form-text">Email cannot be changed. Contact support if needed.</div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Professional Information -->
+                    <h5 class="mb-3"><i data-feather="briefcase" class="me-2"></i>Professional Details</h5>
+
+                    <div class="mb-3">
+                        <label for="skills" class="form-label">Skills & Technologies</label>
+                        <textarea class="form-control" id="skills" name="skills" rows="3" 
+                                  placeholder="e.g., Python, JavaScript, Project Management, Communication">{{ user.skills or '' }}</textarea>
+                        <div class="form-text">List your key skills, technologies, and competencies</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="experience" class="form-label">Work Experience</label>
+                        <textarea class="form-control" id="experience" name="experience" rows="4" 
+                                  placeholder="Describe your work experience, previous roles, and achievements">{{ user.experience or '' }}</textarea>
+                        <div class="form-text">Highlight your professional experience and key achievements</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="education" class="form-label">Education</label>
+                        <textarea class="form-control" id="education" name="education" rows="3" 
+                                  placeholder="Your educational background, degrees, certifications">{{ user.education or '' }}</textarea>
+                        <div class="form-text">Include your educational qualifications and relevant certifications</div>
+                    </div>
+
+                    <!-- Profile Status -->
+                    <div class="alert alert-info">
+                        <i data-feather="info" class="me-2"></i>
+                        <strong>Profile Completeness:</strong>
+                        {% set completeness = 0 %}
+                        {% if user.name %}{% set completeness = completeness + 20 %}{% endif %}
+                        {% if user.phone %}{% set completeness = completeness + 20 %}{% endif %}
+                        {% if user.skills %}{% set completeness = completeness + 20 %}{% endif %}
+                        {% if user.experience %}{% set completeness = completeness + 20 %}{% endif %}
+                        {% if user.education %}{% set completeness = completeness + 20 %}{% endif %}
+                        
+                        <div class="progress mt-2" style="height: 8px;">
+                            <div class="progress-bar" role="progressbar" style="width: {{ completeness }}%"></div>
+                        </div>
+                        <small class="text-muted">{{ completeness }}% complete - A complete profile improves your job application success rate!</small>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('candidate_dashboard') }}" class="btn btn-secondary">
+                            <i data-feather="arrow-left" class="me-2"></i>Back to Dashboard
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i data-feather="save" class="me-2"></i>Update Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Profile Tips -->
+        <!----
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i data-feather="lightbulb" class="me-2"></i>Profile Tips</h6>
+            </div>
+            <div class="card-body">
+                <ul class="mb-0">
+                    <li class="mb-2"><strong>Skills:</strong> List both technical and soft skills relevant to your target roles</li>
+                    <li class="mb-2"><strong>Experience:</strong> Focus on achievements and quantifiable results rather than just job duties</li>
+                    <li class="mb-2"><strong>Education:</strong> Include formal education, online courses, and professional certifications</li>
+                    <li class="mb-0"><strong>Keep it Updated:</strong> Regularly update your profile as you gain new skills and experience</li>
+                </ul>
+            </div>
+        </div>-->
+    </div>
+</div>
+{% endblock %}

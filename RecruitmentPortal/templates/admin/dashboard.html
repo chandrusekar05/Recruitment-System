@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Recruitment System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i data-feather="home" class="me-2"></i>Admin Dashboard</h2>
+    <span class="badge bg-primary">Administrator</span>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i data-feather="briefcase" style="width: 32px; height: 32px;" class="text-primary mb-2"></i>
+                <h4 class="mb-1">{{ stats.total_jobs }}</h4>
+                <p class="text-muted mb-0">Total Jobs</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i data-feather="file-text" style="width: 32px; height: 32px;" class="text-info mb-2"></i>
+                <h4 class="mb-1">{{ stats.total_applications }}</h4>
+                <p class="text-muted mb-0">Applications</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i data-feather="users" style="width: 32px; height: 32px;" class="text-success mb-2"></i>
+                <h4 class="mb-1">{{ stats.total_candidates }}</h4>
+                <p class="text-muted mb-0">Candidates</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i data-feather="clock" style="width: 32px; height: 32px;" class="text-warning mb-2"></i>
+                <h4 class="mb-1">{{ stats.pending_applications }}</h4>
+                <p class="text-muted mb-0">Pending Review</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i data-feather="zap" class="me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('admin_job_new') }}" class="btn btn-primary w-100">
+                            <i data-feather="plus" class="me-2"></i>New Job Posting
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('admin_jobs') }}" class="btn btn-outline-primary w-100">
+                            <i data-feather="briefcase" class="me-2"></i>Manage Jobs
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('admin_applications') }}" class="btn btn-outline-info w-100">
+                            <i data-feather="file-text" class="me-2"></i>Review Applications
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('admin_interviews') }}" class="btn btn-outline-success w-100">
+                            <i data-feather="calendar" class="me-2"></i>Schedule Interviews
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Applications -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i data-feather="activity" class="me-2"></i>Recent Applications</h5>
+                <a href="{{ url_for('admin_applications') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if recent_applications %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Candidate</th>
+                                <th>Job</th>
+                                <th>Applied</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in recent_applications %}
+                            <tr>
+                                <td>{{ get_candidate_name(app.candidate_id) }}</td>
+                                <td>{{ get_job_title(app.job_id) }}</td>
+                                <td>{{ app.applied_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'warning' if app.status == 'pending' else 'info' if app.status == 'reviewed' else 'success' if app.status == 'selected' else 'secondary' }}">
+                                        {{ app.status.title() }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i data-feather="inbox" style="width: 48px; height: 48px;" class="text-muted mb-3"></i>
+                    <p class="text-muted">No applications yet</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

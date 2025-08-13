@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Apply for {{ job.title }} - Recruitment System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <!-- Job Details -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i data-feather="briefcase" class="me-2"></i>{{ job.title }}
+                </h4>
+                <p class="text-muted mb-0">{{ job.department }}</p>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">{{ job.description }}</p>
+                
+                {% if job.qualifications %}
+                <div class="mb-3">
+                    <h6>Required Qualifications:</h6>
+                    <p class="text-muted">{{ job.qualifications }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="row">
+                    {% if job.salary_range %}
+                    <div class="col-md-6">
+                        <p class="text-success">
+                            <i data-feather="dollar-sign" class="me-1"></i>
+                            <strong>Salary:</strong> {{ job.salary_range }}
+                        </p>
+                    </div>
+                    {% endif %}
+                    {% if job.deadline %}
+                    <div class="col-md-6">
+                        <p class="text-warning">
+                            <i data-feather="calendar" class="me-1"></i>
+                            <strong>Deadline:</strong> {{ job.deadline }}
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Application Form -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i data-feather="send" class="me-2"></i>Submit Your Application
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Candidate Info Preview -->
+                <div class="alert alert-info">
+                    <h6>Your Profile Information:</h6>
+                    <p class="mb-1"><strong>Name:</strong> {{ user.name }}</p>
+                    <p class="mb-1"><strong>Email:</strong> {{ user.email }}</p>
+                    <p class="mb-1"><strong>Phone:</strong> {{ user.phone }}</p>
+                    {% if user.skills %}
+                    <p class="mb-1"><strong>Skills:</strong> {{ user.skills }}</p>
+                    {% endif %}
+                    {% if user.experience %}
+                    <p class="mb-1"><strong>Experience:</strong> {{ user.experience }}</p>
+                    {% endif %}
+                    {% if user.education %}
+                    <p class="mb-0"><strong>Education:</strong> {{ user.education }}</p>
+                    {% endif %}
+                    <hr>
+                    <small class="text-muted">
+                        <i data-feather="info" class="me-1" style="width: 16px; height: 16px;"></i>
+                        This information will be included with your application. 
+                        <a href="{{ url_for('candidate_profile') }}">Update your profile</a> if needed.
+                    </small>
+                </div>
+
+                <form method="POST">
+                    <div class="mb-4">
+                        <label for="cover_letter" class="form-label">Cover Letter</label>
+                        <textarea class="form-control" id="cover_letter" name="cover_letter" rows="8" 
+                                  placeholder="Tell us why you're interested in this position and what makes you a great fit..."></textarea>
+                        <div class="form-text">Optional: Write a cover letter to introduce yourself and explain your interest in this position.</div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('candidate_jobs') }}" class="btn btn-secondary">
+                            <i data-feather="arrow-left" class="me-2"></i>Back to Jobs
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i data-feather="send" class="me-2"></i>Submit Application
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
